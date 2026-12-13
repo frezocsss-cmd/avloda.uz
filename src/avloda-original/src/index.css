@@ -1,0 +1,22 @@
+@tailwind base; @tailwind components; @tailwind utilities;
+:root{color-scheme:light}
+body{@apply bg-ivory text-ink font-sans antialiased;font-size:16px;line-height:1.65}
+h1,h2,h3{@apply font-serif font-semibold;text-wrap:balance;line-height:1.15}
+:focus-visible{outline:3px solid #47523F;outline-offset:2px}
+@layer components{
+  .wrap{@apply mx-auto w-full max-w-6xl px-5 sm:px-8}
+  .btn{@apply inline-flex min-h-[48px] items-center justify-center gap-2 rounded-[3px] border border-ink px-6 py-2.5 text-[15px] font-semibold transition-colors cursor-pointer}
+  .btn-dark{@apply btn bg-ink text-ivory hover:bg-moss hover:border-moss}
+  .btn-line{@apply btn hover:bg-ink hover:text-ivory}
+  .field{@apply w-full min-h-[48px] rounded-[3px] border border-taupe bg-paper px-4 py-3 text-base outline-none focus:border-ink}
+  .label{@apply mb-1.5 block text-sm font-semibold}
+  .card{@apply rounded-[4px] border border-taupe/70 bg-paper}
+  .chip{@apply min-h-[44px] rounded-full border border-taupe px-4 text-sm font-semibold transition-colors hover:border-ink}
+  .chip-on{@apply chip border-moss bg-moss text-ivory}
+  .kicker{@apply text-sm font-semibold text-umber}
+  .link{@apply font-semibold underline decoration-brown decoration-2 underline-offset-4 hover:text-moss}
+  .dark-zone :focus-visible{outline-color:#EDE5D5}
+}
+.fade{animation:fade .5s ease both}
+@keyframes fade{from{transform:translateY(8px);opacity:.3}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

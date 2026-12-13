@@ -1,0 +1,37 @@
+const { chromium } = require('playwright')
+const path = require('path')
+const url = 'file://' + path.resolve(__dirname, '../dist/index.html')
+const shots = process.env.SHOTS || '/tmp'
+;(async () => {
+  const b = await chromium.launch()
+  const p = await b.newPage({ viewport: { width: 1366, height: 860 } })
+  const errors = []; p.on('pageerror', (e) => errors.push(e.message)); p.on('console', (m) => m.type() === 'error' && !/Failed to load|ERR_/.test(m.text()) && errors.push(m.text()))
+  const go = async (h) => { await p.goto(url + '#' + h); await p.waitForTimeout(250) }
+  const ok = (c, n) => console.log((c ? 'PASS ' : 'FAIL ') + n)
+  const has = async (s) => (await p.locator('body').innerText()).includes(s)
+  await go('/'); await p.screenshot({ path: shots + '/home.png' }); await p.screenshot({ path: shots + '/full.png', fullPage: true })
+  for (const r of ['/stories','/stories/uch-xato','/ideas','/ideas/ovozli','/mentors','/tech','/ai','/profile/rustam','/dashboard','/create','/about','/login','/register','/privacy','/terms']) { await go(r); ok(await p.locator('h1,h2').count() > 0, 'route ' + r) }
+  await go('/'); await p.getByRole('button', { name: 'RU', exact: true }).first().click(); ok(await has('Мы учимся друг у друга'), 'lang ru')
+  await p.getByRole('button', { name: 'EN', exact: true }).first().click(); ok(await has('We learn from each other'), 'lang en')
+  await p.getByRole('button', { name: 'UZ', exact: true }).first().click()
+  await go('/register'); await p.getByRole('button', { name: 'Hisob yaratish' }).click(); ok(await has('Ismingizni yozing'), 'validation')
+  await p.fill('#name', 'Test Odam'); await p.fill('#email', 't@misol.uz'); await p.fill('#password', 'sinov123'); await p.getByRole('button', { name: 'Marketing' }).first().click()
+  await p.getByRole('button', { name: 'Hisob yaratish' }).click(); await p.waitForTimeout(300); ok(await has('Salom, Test'), 'register')
+  await p.getByRole('button', { name: 'Chiqish' }).first().click(); await go('/login'); await p.fill('#email', 't@misol.uz'); await p.fill('#password', 'sinov123'); await p.locator('form button').click(); await p.waitForTimeout(300); ok(await has('Salom, Test'), 'login')
+  await go('/create'); await p.fill('#title', 'Sinov hikoyasi'); await p.fill('#excerpt', 'Qisqa tavsif matni'); await p.fill('#body', 'Bu sinov uchun yozilgan hikoya matni. U kamida ellikta belgidan iborat bo‘lishi kerak.'); await p.getByRole('button', { name: 'E’lon qilish' }).click(); await p.waitForTimeout(200); ok(await has('Sinov hikoyasi'), 'publish story')
+  await p.fill('#comment', 'Zo‘r hikoya'); await p.getByRole('button', { name: 'Yuborish' }).click(); ok(await has('Savol va izohlar (1)'), 'comment')
+  await p.locator('button[aria-pressed]:has-text("Saqlash")').first().click(); await p.locator('button:has-text("0")').first().click(); ok(await p.locator('button[aria-pressed=true]:has-text("1")').count() > 0, 'like')
+  await go('/create?type=ideas'); await p.fill('#title', 'Sinov g‘oyasi'); await p.fill('#problem', 'Muammo tavsifi yetarlicha uzun'); await p.fill('#solution', 'Yechim tavsifi yetarlicha uzun'); await p.getByRole('button', { name: 'E’lon qilish' }).click(); await p.waitForTimeout(200); ok(await has('Sinov g‘oyasi'), 'publish idea')
+  await p.reload(); await p.waitForTimeout(300); ok(await has('Sinov g‘oyasi'), 'persist')
+  await go('/stories'); await p.fill('input[type=search]', 'byudjet'); ok(await p.locator('article').count() === 1, 'search'); await p.fill('input[type=search]', ''); await p.getByRole('button', { name: 'Xatolar va saboqlar' }).click(); ok(await p.locator('article').count() === 2, 'filter')
+  await go('/mentors'); await p.getByRole('button', { name: 'Maslahat so‘rash' }).first().click(); await p.fill('#msg', 'Biznes boshlash haqida savolim bor'); await p.getByRole('button', { name: /So‘rov yuborish/ }).click()
+  await go('/dashboard'); await p.getByRole('button', { name: /So‘rovlarim \(1\)/ }).click(); ok(await has('Rustam Karimov'), 'mentor request'); await p.screenshot({ path: shots + '/dash.png' })
+  await go('/profile/' + await p.evaluate(() => JSON.parse(localStorage['avloda-demo-v1']).userId)); await p.getByRole('button', { name: 'Profilni tahrirlash' }).click(); await p.fill('#b', 'Yangi bio'); await p.getByRole('button', { name: 'Saqlash', exact: true }).first().click(); ok(await has('Yangi bio'), 'profile edit')
+  await go('/tech'); await p.getByRole('button', { name: 'Darsni ochish' }).first().click(); await p.getByRole('button', { name: 'Tugatdim' }).click(); ok(await has('1 / 7'), 'lesson done')
+  await go('/ai'); for (const n of ['Hikoyani qisqartirish','Asosiy saboqlar','O‘xshash hikoyalar','Tajribani toifalash','G‘oyani shakllantirish','Ustozga savollar']) { await p.getByRole('button', { name: n }).click(); if (await p.locator('#x').count()) await p.fill('#x', 'Biznesimda mijoz topish qiyin bo‘ldi'); await p.getByRole('button', { name: 'Bajarish' }).click(); ok(await has('Demo natija') || await has('DEMO NATIJA'), 'ai ' + n) }
+  await p.screenshot({ path: shots + '/ai.png' })
+  await p.setViewportSize({ width: 390, height: 844 })
+  for (const r of ['/','/stories','/stories/uch-xato','/mentors','/tech','/ai','/register','/dashboard','/about']) { await go(r); const w = await p.evaluate(() => document.documentElement.scrollWidth); ok(w <= 390, 'mobile width ' + r + ' ' + w) }
+  await go('/'); await p.screenshot({ path: shots + '/mob.png' }); await p.getByRole('button', { name: 'Menu' }).click(); await p.getByRole('link', { name: 'Ustozlar' }).first().click(); await p.waitForTimeout(200); ok(p.url().endsWith('/mentors'), 'mobile nav')
+  console.log('errors', errors); await b.close()
+})()

@@ -1,0 +1,201 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --text-scale: 1;
+  color-scheme: light;
+}
+
+html {
+  font-size: calc(16px * var(--text-scale));
+  scroll-behavior: smooth;
+}
+
+body {
+  @apply bg-ivory text-ink font-sans antialiased;
+  font-size: 1.0625rem;
+  line-height: 1.65;
+  overflow-x: hidden;
+}
+
+h1,
+h2,
+h3 {
+  @apply font-serif font-semibold;
+  text-wrap: balance;
+  line-height: 1.15;
+}
+
+:focus-visible {
+  outline: 3px solid #47523f;
+  outline-offset: 2px;
+}
+
+::selection {
+  background: #a58b68;
+  color: #171714;
+}
+
+@layer components {
+  .wrap {
+    @apply mx-auto w-full max-w-6xl px-5 sm:px-8;
+  }
+
+  .page-wrap {
+    @apply wrap;
+  }
+
+  .btn {
+    @apply inline-flex min-h-[48px] items-center justify-center gap-2 rounded-[3px] border border-ink px-6 py-2.5 text-[15px] font-semibold transition-colors duration-150 cursor-pointer;
+  }
+
+  .btn-dark {
+    @apply btn bg-ink text-ivory hover:bg-moss hover:border-moss;
+  }
+
+  .btn-line {
+    @apply btn hover:bg-ink hover:text-ivory;
+  }
+
+  .btn-sand {
+    @apply btn border-brown bg-brown text-ink hover:bg-moss hover:border-moss hover:text-ivory;
+  }
+
+  .btn:disabled,
+  .btn[aria-disabled='true'] {
+    @apply cursor-not-allowed opacity-50 hover:bg-transparent hover:text-ink;
+  }
+
+  .field {
+    @apply w-full min-h-[48px] rounded-[3px] border border-taupe bg-paper px-4 py-3 text-base outline-none focus:border-ink placeholder:text-clay/70;
+  }
+
+  .label {
+    @apply mb-1.5 block text-sm font-semibold;
+  }
+
+  .card,
+  .surface {
+    @apply rounded-[4px] border border-taupe/70 bg-paper;
+  }
+
+  .surface {
+    @apply p-5 shadow-[0_10px_35px_rgba(23,23,20,0.06)] sm:p-6;
+  }
+
+  .chip {
+    @apply min-h-[44px] rounded-full border border-taupe px-4 text-sm font-semibold transition-colors hover:border-ink;
+  }
+
+  .chip-on {
+    @apply chip border-moss bg-moss text-ivory;
+  }
+
+  .kicker,
+  .eyebrow {
+    @apply text-sm font-semibold text-umber;
+  }
+
+  .eyebrow {
+    @apply uppercase tracking-[0.12em];
+  }
+
+  .link {
+    @apply font-semibold underline decoration-brown decoration-2 underline-offset-4 hover:text-moss;
+  }
+
+  .dark-zone :focus-visible {
+    outline-color: #ede5d5;
+  }
+}
+
+/* Scroll reveal: a quiet lift with depth. Off by OS preference, by the
+   in-app switch, by Simple view, and if JavaScript never boots. */
+.reveal {
+  opacity: 1;
+  transform: none;
+}
+
+html[data-animations='on']:not([data-simple='on']) .reveal {
+  opacity: 0;
+  transform: translateY(22px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+
+html[data-animations='on']:not([data-simple='on']) .reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+.depth {
+  box-shadow: 0 18px 50px rgba(23, 23, 20, 0.09);
+}
+
+html[data-simple='on'] .depth {
+  box-shadow: none;
+}
+
+/* Simple view: bigger type, calmer surfaces, fewer animations. Optional. */
+html[data-simple='on'] body {
+  font-size: 1.19rem;
+  line-height: 1.75;
+}
+
+html[data-simple='on'] .btn,
+html[data-simple='on'] .chip {
+  min-height: 56px;
+}
+
+.fade {
+  animation: fade 0.5s ease both;
+}
+
+@keyframes fade {
+  from {
+    transform: translateY(8px);
+    opacity: 0.3;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .reveal,
+  html[data-animations='on']:not([data-simple='on']) .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+html[data-animations='off'] {
+  scroll-behavior: auto;
+}
+
+html[data-animations='off'] *,
+html[data-animations='off'] *::before,
+html[data-animations='off'] *::after,
+html[data-simple='on'] *,
+html[data-simple='on'] *::before,
+html[data-simple='on'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}
+
+html[data-animations='off'] .reveal,
+html[data-simple='on'] .reveal {
+  opacity: 1 !important;
+  transform: none !important;
+}
